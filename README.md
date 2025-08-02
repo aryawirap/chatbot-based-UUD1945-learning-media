@@ -1,6 +1,6 @@
 # UUD 1945 Constitution Chatbot
 
-![UUD 1945 Chatbot](https://img.shields.io/badge/AI-Powered-blue) ![Flask](https://img.shields.io/badge/Flask-2.0+-green) ![LangChain](https://img.shields.io/badge/LangChain-Latest-orange) ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.0-blue)
+![Flask](https://img.shields.io/badge/Flask-2.0+-green) ![LangChain](https://img.shields.io/badge/LangChain-Latest-orange) ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.0-blue)
 
 ## 🌟 Overview
 
