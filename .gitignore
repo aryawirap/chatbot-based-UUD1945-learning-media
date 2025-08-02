@@ -1,0 +1,64 @@
+# Virtual Environment
+venv_rag/
+env/
+.venv/
+ENV/
+
+# Database vektor
+db_chroma/
+vector_db/
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.production
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.spyderproject
+.spyproject
+.ropeproject
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+._*
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Flask
+instance/
+.webassets-cache
+flask_session/
+
+# Chroma DB specific
+.chroma/
+*.parquet

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat - Asisten Konstitusi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Glassmorphism styles */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.7);
+        }
+        
+        /* Message animations */
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slide-in-right {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes slide-in-left {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .new-message-animation {
+            animation: fade-in-up 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        
+        .user-message-animation {
+            animation: slide-in-right 0.3s ease-out forwards;
+        }
+        
+        .ai-message-animation {
+            animation: slide-in-left 0.3s ease-out forwards;
+        }
+        
+        /* Typing indicator */
+        .typing-dot {
+            animation: typing-blink 1.4s infinite both;
+        }
+        
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing-blink {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            20% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0.2; transform: scale(0.8); }
+        }
+        
+        /* Button pulse effect */
+        .pulse-button {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pulse-button:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.8);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%, -50%);
+            transform-origin: 50% 50%;
+        }
+        
+        .pulse-button:hover:after {
+            animation: ripple 1.5s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% { transform: scale(0, 0); opacity: 0.5; }
+            100% { transform: scale(30, 30); opacity: 0; }
+        }
+        
+        /* Background pattern */
+        .bg-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        
+        /* Message bubble styles */
+        .user-bubble {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            border-radius: 18px 18px 0 18px;
+        }
+        
+        .ai-bubble {
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 18px 18px 18px 0;
+        }
+        
+        /* Avatar glow effect */
+        .avatar-glow {
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 to-slate-800 bg-pattern">
+
+    <div class="flex flex-col h-screen max-w-4xl mx-auto glass-card rounded-xl overflow-hidden my-4 border border-blue-500/20">
+        
+        <header class="flex items-center justify-between p-4 glass-dark border-b border-blue-500/20">
+            <div class="flex items-center">
+                <a href="{{ url_for('main.home') }}" class="text-blue-400 hover:text-blue-300 p-2 rounded-full transition-colors duration-300 hover:bg-blue-500/10">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div class="flex items-center ml-2">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold flex-shrink-0 avatar-glow">
+                        <i class="fas fa-robot text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-bold text-white ml-2 bg-clip-text text-transparent bg-gradient-to-r from-blue-200 to-blue-400">
+                        Asisten UUD 1945
+                    </h1>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <button id="clear-chat" class="text-red-400 hover:text-red-300 p-2 rounded-full transition-colors duration-300 hover:bg-red-500/10" title="Hapus percakapan">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <main id="chat-window" class="flex-1 p-6 overflow-y-auto space-y-6 bg-gradient-to-b from-slate-800/50 to-slate-900/50">
+            <div class="flex items-start gap-3 ai-message-animation">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold flex-shrink-0 avatar-glow">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="ai-bubble p-4 max-w-[80%] prose prose-sm prose-invert">
+                    <p class="text-slate-800">Halo! Saya siap membantu Anda memahami UUD 1945. Silakan ajukan pertanyaan tentang konstitusi Indonesia.</p>
+                    <div class="text-xs text-slate-500 mt-2 flex items-center">
+                        <i class="fas fa-clock mr-1"></i>
+                        <span id="current-time"></span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-slate-900/80 p-4 border-t border-blue-500/20">
+            <form id="chat-form" class="flex gap-3 items-center">
+                <input type="text" id="message-input" placeholder="Ketik pertanyaan tentang UUD 1945..." autocomplete="off" 
+                       class="flex-1 bg-slate-800/50 text-white border border-blue-500/30 rounded-xl py-3 px-5 focus:outline-none focus:ring-2 focus:ring-blue-500/50 placeholder-slate-400">
+                <button type="submit" class="pulse-button bg-gradient-to-r from-blue-500 to-purple-600 hover:opacity-90 text-white p-3 rounded-xl flex-shrink-0 transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg hover:shadow-blue-500/25">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+        </footer>
+        
+        <!-- Confirmation Modal -->
+        <div id="confirmation-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+            <div class="bg-slate-800 p-6 rounded-xl border border-blue-500/20 shadow-2xl max-w-md w-full mx-4">
+                <h3 class="text-xl font-bold text-white mb-4">Konfirmasi</h3>
+                <p class="text-slate-300 mb-6">Apakah Anda yakin ingin menghapus semua pesan dalam percakapan ini?</p>
+                <div class="flex justify-end space-x-3">
+                    <button id="cancel-clear" class="px-4 py-2 bg-slate-700 text-white rounded-lg hover:bg-slate-600 transition-colors">
+                        Batal
+                    </button>
+                    <button id="confirm-clear" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-500 transition-colors">
+                        Hapus
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const chatForm = document.getElementById('chat-form');
+    const messageInput = document.getElementById('message-input');
+    const chatWindow = document.getElementById('chat-window');
+    const clearChatBtn = document.getElementById('clear-chat');
+    const clearModal = document.getElementById('clear-modal');
+    const cancelClearBtn = document.getElementById('cancel-clear');
+    const confirmClearBtn = document.getElementById('confirm-clear');
+
+    function createMessageElement(text, sender) {
+        const messageWrapper = document.createElement('div');
+        const timestamp = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+        const userAvatar = `
+            <div class="w-8 h-8 rounded-full bg-gray-500 flex items-center justify-center text-white font-bold flex-shrink-0">Y</div>`;
+        
+        const aiAvatar = `
+            <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold flex-shrink-0">A</div>`;
+
+        let bubbleContent = '';
+        if (sender === 'user') {
+            messageWrapper.className = 'flex items-end gap-2 justify-end';
+            bubbleContent = `
+                <div class="order-1">
+                    <div class="bg-blue-500 text-white rounded-lg p-3 max-w-lg break-words">${text}</div>
+                    <div class="text-xs text-gray-400 mt-1 text-right">${timestamp}</div>
+                </div>
+                ${userAvatar}`;
+        } else { // AI
+            messageWrapper.className = 'flex items-end gap-2';
+            bubbleContent = `
+                ${aiAvatar}
+                <div class="order-2">
+                    <div class="bg-gray-200 text-gray-800 rounded-lg p-3 max-w-lg prose">${marked.parse(text)}</div>
+                    <div class="text-xs text-gray-400 mt-1">${timestamp}</div>
+                </div>`;
+        }
+        
+        messageWrapper.innerHTML = bubbleContent;
+        messageWrapper.classList.add('new-message-animation');
+        chatWindow.appendChild(messageWrapper);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        
+        return messageWrapper.querySelector('.bg-gray-200, .bg-blue-500'); // Return the bubble element
+    }
+    
+    function showTypingIndicator() {
+        const indicatorHTML = `
+            <div id="typing-indicator" class="flex items-end gap-2 new-message-animation">
+                <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold flex-shrink-0">A</div>
+                <div class="bg-gray-200 rounded-lg p-3 flex items-center space-x-1">
+                    <div class="w-2 h-2 bg-gray-500 rounded-full typing-dot"></div>
+                    <div class="w-2 h-2 bg-gray-500 rounded-full typing-dot"></div>
+                    <div class="w-2 h-2 bg-gray-500 rounded-full typing-dot"></div>
+                </div>
+            </div>`;
+        chatWindow.insertAdjacentHTML('beforeend', indicatorHTML);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+        const indicator = document.getElementById('typing-indicator');
+        if (indicator) {
+            indicator.remove();
+        }
+    }
+
+    chatForm.addEventListener('submit', async function(event) {
+        event.preventDefault();
+        const userMessage = messageInput.value.trim();
+        if (userMessage === '') return;
+
+        createMessageElement(userMessage, 'user');
+        messageInput.value = '';
+        showTypingIndicator();
+
+        try {
+            const response = await fetch('/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question: userMessage })
+            });
+            const data = await response.json();
+            
+            removeTypingIndicator();
+            createMessageElement(data.answer, 'ai');
+
+        } catch (error) {
+            removeTypingIndicator();
+            createMessageElement('Maaf, terjadi kesalahan koneksi.', 'ai');
+            console.error('Error:', error);
+        }
+    });
+    
+    // Fungsi untuk menampilkan modal konfirmasi hapus chat
+    clearChatBtn.addEventListener('click', function() {
+        clearModal.classList.remove('hidden');
+        clearModal.classList.add('flex');
+        // Animasi fade in
+        setTimeout(() => {
+            clearModal.querySelector('.modal-content').classList.add('scale-100', 'opacity-100');
+            clearModal.classList.add('bg-opacity-50');
+        }, 10);
+    });
+    
+    // Fungsi untuk menyembunyikan modal
+    function hideModal() {
+        clearModal.querySelector('.modal-content').classList.remove('scale-100', 'opacity-100');
+        clearModal.classList.remove('bg-opacity-50');
+        setTimeout(() => {
+            clearModal.classList.add('hidden');
+            clearModal.classList.remove('flex');
+        }, 300);
+    }
+    
+    // Tombol batal pada modal
+    cancelClearBtn.addEventListener('click', hideModal);
+    
+    // Klik di luar modal untuk menutup
+    clearModal.addEventListener('click', function(e) {
+        if (e.target === clearModal) {
+            hideModal();
+        }
+    });
+    
+    // Tombol konfirmasi hapus chat
+    confirmClearBtn.addEventListener('click', function() {
+        // Hapus semua pesan kecuali pesan selamat datang (pesan pertama)
+        const messages = chatWindow.querySelectorAll('div.flex.items-end, div.flex.items-start');
+        const welcomeMessage = messages[0]; // Simpan pesan selamat datang
+        
+        // Hapus semua pesan
+        messages.forEach(msg => msg.remove());
+        
+        // Tambahkan kembali pesan selamat datang
+        chatWindow.appendChild(welcomeMessage);
+        
+        // Tambahkan pesan konfirmasi
+        createMessageElement('Percakapan telah dihapus.', 'ai');
+        
+        // Sembunyikan modal
+        hideModal();
+    });
+</script>
+
+</body>
+</html>

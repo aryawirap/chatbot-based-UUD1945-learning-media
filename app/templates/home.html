@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asisten Konstitusi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        
+        .bg-gradient-custom {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+        }
+        
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .pulse-button {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pulse-button:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.8);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%, -50%);
+            transform-origin: 50% 50%;
+        }
+        
+        .pulse-button:hover:after {
+            animation: ripple 1.5s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% { transform: scale(0, 0); opacity: 0.5; }
+            100% { transform: scale(30, 30); opacity: 0; }
+        }
+        
+        .bg-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="bg-gradient-custom text-white flex items-center justify-center min-h-screen bg-pattern">
+    <div class="max-w-md mx-auto p-10 glass-card rounded-3xl text-center relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-blue-500/10 to-purple-500/10 z-0"></div>
+        
+        <div class="relative z-10">
+            <div class="relative mb-10">
+                <img src="https://png.pngtree.com/png-clipart/20250428/original/pngtree-white-robot-with-graduation-cap-clipart-illustration-png-image_20877694.png" 
+                     alt="Asisten AI" 
+                     class="w-48 h-48 mx-auto animate-float drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">
+                <div class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-32 h-4 bg-gradient-to-r from-transparent via-blue-400/30 to-transparent rounded-full blur-md"></div>
+            </div>
+            
+            <h1 class="text-5xl font-black mb-5 drop-shadow-lg">
+                <span class="inline-block transform hover:scale-105 transition-transform duration-300 text-blue-900">Asisten</span> 
+                <span class="inline-block transform hover:scale-105 transition-transform duration-300 text-blue-800">Konstitusi</span>
+            </h1>
+            
+            <p class="text-blue-900 mb-10 px-4 leading-relaxed font-medium">
+                Tanya, pelajari, dan kuasai UUD 1945 dengan bantuan teknologi AI modern. Dapatkan jawaban instan dan akurat.                
+            </p>
+
+            <a href="{{ url_for('main.chat') }}" 
+               class="pulse-button group relative inline-flex items-center justify-center px-10 py-4 overflow-hidden font-bold rounded-full bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-2xl transition-all duration-300 hover:scale-105 hover:shadow-blue-500/30 active:scale-95">
+                <span class="absolute inset-0 w-full h-full bg-gradient-to-br from-blue-600 to-purple-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-out"></span>
+                <span class="absolute bottom-0 right-0 block w-64 h-64 mb-32 mr-4 transition duration-500 origin-bottom-left transform rotate-45 translate-x-24 bg-pink-500 rounded-full opacity-30 group-hover:rotate-90 ease"></span>
+                <span class="relative flex items-center gap-2">
+                    <i class="fas fa-robot mr-1"></i>
+                    Mulai Percakapan
+                    <i class="fas fa-arrow-right transition-transform duration-300 group-hover:translate-x-1"></i>
+                </span>
+            </a>
+            
+            <div class="mt-8 text-center">
+                <div class="inline-block bg-gray-200 text-gray-700 text-xs font-semibold px-3 py-1.5 rounded-full">
+                    <span>Dataset: UUD 1945 Republik Indonesia | Sumber:</span>
+                    <a href="https://jdih.baliprov.go.id/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-bold text-blue-700 hover:text-blue-900">
+                        JDIH Provinsi Bali
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-3 h-3">
+                            <path d="M6.22 8.72a.75.75 0 0 0 1.06 1.06l5.22-5.22v1.69a.75.75 0 0 0 1.5 0v-3.5a.75.75 0 0 0-.75-.75h-3.5a.75.75 0 0 0 0 1.5h1.69L6.22 8.72Z" />
+                            <path d="M3.5 2A1.5 1.5 0 0 0 2 3.5v9A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5v-5a.75.75 0 0 0-1.5 0v5a.001.001 0 0 1-.001.001H3.5a.001.001 0 0 1-.001-.001V3.5a.001.001 0 0 1 .001-.001h5a.75.75 0 0 0 0-1.5h-5Z" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Animated background elements -->
+    <div class="fixed top-20 left-20 w-64 h-64 bg-blue-500 rounded-full mix-blend-multiply filter blur-5xl opacity-20 animate-blob"></div>
+    <div class="fixed top-40 right-20 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-5xl opacity-20 animate-blob animation-delay-2000"></div>
+    <div class="fixed -bottom-20 left-40 w-80 h-80 bg-pink-500 rounded-full mix-blend-multiply filter blur-5xl opacity-20 animate-blob animation-delay-4000"></div>
+    
+    <script>
+        // Add animation classes
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        blob: "blob 10s infinite",
+                    },
+                    keyframes: {
+                        blob: {
+                            "0%": { transform: "translate(0px, 0px) scale(1)" },
+                            "33%": { transform: "translate(30px, -50px) scale(1.1)" },
+                            "66%": { transform: "translate(-20px, 20px) scale(0.9)" },
+                            "100%": { transform: "translate(0px, 0px) scale(1)" },
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+</body>
+</html>
